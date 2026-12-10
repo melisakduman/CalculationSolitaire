@@ -1,0 +1,9 @@
+id,finishedAt,player,seed,variant,result,foundationCards,moves,seconds,assisted
+1,2026-12-01T14:10,Ayşe Yılmaz,4,CLASSIC,WON,52,72,120,true
+2,2026-12-02T15:13,Mehmet Çelik,6,CLASSIC,WON,52,72,157,false
+3,2026-12-03T16:16,Demo Öğrenci,7,CLASSIC,WON,52,80,194,false
+4,2026-12-04T17:19,"Zoë ""Z"", Test",8,CLASSIC,LOST,46,72,231,false
+5,2026-12-05T18:22,Ayşe Yılmaz,5,CLASSIC,LOST,41,66,268,false
+6,2026-12-06T14:25,Mehmet Çelik,10,CLASSIC,ABANDONED,4,10,305,false
+7,2026-12-07T15:28,Demo Öğrenci,20261209,CLASSIC,LOST,39,67,342,false
+8,2026-12-08T16:31,"Zoë ""Z"", Test",123,SUITED,LOST,15,51,379,false

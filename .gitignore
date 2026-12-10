@@ -1,0 +1,8 @@
+# Eclipse / IntelliJ build output
+bin/
+build/
+out/
+.idea/
+*.iml
+# macOS
+.DS_Store

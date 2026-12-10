@@ -1,0 +1,93 @@
+// UML class diagram (main classes). Render with Graphviz:
+//   dot -Tpng docs/uml-class-diagram.dot -o docs/uml-class-diagram.png
+digraph UML {
+  rankdir=BT;
+  graph [fontname="Helvetica", fontsize=11, nodesep=0.35, ranksep=0.55, splines=true];
+  node  [shape=record, fontname="Helvetica", fontsize=10, style=filled, fillcolor="#fdfdf5"];
+  edge  [fontname="Helvetica", fontsize=9];
+
+  subgraph cluster_model {
+    label="calcsol.model"; style=rounded; color="#999999";
+    Card [label="{Card|- value: int\l- suit: int\l|+ getValue(): int\l+ getSuit(): int\l+ toCode(): String\l+ fromCode(String): Card\l}"];
+    Pile [label="{«abstract»\nPile|- id: String\l- cards: List\<Card\>\l|+ canAccept(Card, Pile): boolean  «abstract»\l+ allowsRemoval(): boolean  «abstract»\l+ getVisibleCards(): List\<Card\>  «abstract»\l+ getDisplayName(): String  «abstract»\l+ explainRejection(Card, Pile): String\l+ peekTop(): Card\l~ pushUnchecked(Card)\l~ popUnchecked(): Card\l}", fillcolor="#eef3ff"];
+    StockPile [label="{StockPile||+ canAccept(): false\l+ canFeedWastePiles(): true\l}"];
+    WastePile [label="{WastePile|- number: int|+ canAccept(): source.canFeedWastePiles()\l}"];
+    FoundationPile [label="{FoundationPile|- number: int\l- rule: FoundationRule\l|+ canAccept(): rule.accepts(top, card)\l+ isComplete(): boolean\l+ describeNeed(): String\l}"];
+    FoundationRule [label="{«interface»\nFoundationRule||+ nextValue(Card): int\l+ accepts(Card, Card): boolean\l+ describeNeed(Card): String\l}", fillcolor="#fff3e0"];
+    ModularStepRule [label="{ModularStepRule|- step: int|}"];
+    SuitedStepRule [label="{SuitedStepRule|- valueRule: ModularStepRule|}"];
+    Move [label="{«interface»\nMove||+ isLegal(GameState): boolean\l+ execute(GameState)\l+ undo(GameState)\l+ describe(): String\l+ encode(): String\l}", fillcolor="#fff3e0"];
+    CardMove [label="{CardMove|- fromId: String\l- toId: String\l- movedCard: Card\l|+ findProblem(GameState): String\l}"];
+    CompositeMove [label="{CompositeMove|- parts: List\<Move\>|}"];
+    GameState [label="{GameState|- variant: GameVariant\l|+ deal(seed, variant): GameState\l+ copy(): GameState\l+ getPile(id): Pile\l+ isWon(): boolean\l}"];
+    GameVariant [label="{«enum»\nGameVariant|CLASSIC\lSUITED\l|+ createRule(step): FoundationRule\l}"];
+    Deck [label="{Deck|- cards: List\<Card\>|+ shuffle(seed)\l}"];
+  }
+
+  subgraph cluster_logic {
+    label="calcsol.logic"; style=rounded; color="#999999";
+    SolitaireGame [label="{SolitaireGame|- undoStack: List\<Move\>\l- redoStack: List\<Move\>\l- seed, elapsedSeconds, ...\l|+ tryMove(from, to): MoveResult\l+ autoPlay(): MoveResult\l+ undo() / redo(): MoveResult\l+ getHint(HintStrategy): Hint\l+ replay(...): SolitaireGame\l}", fillcolor="#eaf7ea"];
+    HintStrategy [label="{«interface»\nHintStrategy||+ suggest(GameState): Hint\l+ getName(): String\l}", fillcolor="#fff3e0"];
+    QuickHintStrategy [label="{QuickHintStrategy||}"];
+    LookaheadHintStrategy [label="{LookaheadHintStrategy|- maxDepth, maxNodes|}"];
+    Solver [label="{Solver|- maxNodes\l|+ solve(GameState): Result\l+ cancel()\l}"];
+    GameHistory [label="{GameHistory|- records: List\<GameRecord\>|+ recordGame(...)\l+ removeById(id)\l+ computeStats(): Map\l}"];
+    GameRecord [label="{GameRecord|- id, date, player, seed,\l  variant, result, ...\l|}"];
+  }
+
+  subgraph cluster_storage {
+    label="calcsol.storage"; style=rounded; color="#999999";
+    GameFileStore [label="{GameFileStore||+ save(SolitaireGame, Path)\l+ load(Path): SolitaireGame\l}"];
+    HistoryCsvStore [label="{HistoryCsvStore||+ save(GameHistory, Path)\l+ load(Path): GameHistory\l}"];
+    AtomicFileWriter [label="{AtomicFileWriter||+ write(Path, String)\l}"];
+  }
+
+  subgraph cluster_gui {
+    label="calcsol.gui"; style=rounded; color="#999999";
+    MainFrame [label="{MainFrame (JFrame)|- game: SolitaireGame\l- history: GameHistory\l|«inner» ActionHandler\l«inner» SolverWorker (SwingWorker)\l}", fillcolor="#f3eaff"];
+    BoardPanel [label="{BoardPanel (JPanel)||+ paintComponent(Graphics)\l«inner» BoardMouseHandler\l}", fillcolor="#f3eaff"];
+    HistoryPanel [label="{HistoryPanel (JPanel)|JTable + TableRowSorter|}", fillcolor="#f3eaff"];
+    BoardListener [label="{«interface»\nBoardListener||+ moveRequested(from, to)\l}", fillcolor="#fff3e0"];
+  }
+
+  // inheritance (hollow triangle)
+  StockPile -> Pile [arrowhead=empty];
+  WastePile -> Pile [arrowhead=empty];
+  FoundationPile -> Pile [arrowhead=empty];
+
+  // interface implementation (dashed, hollow triangle)
+  ModularStepRule -> FoundationRule [arrowhead=empty, style=dashed];
+  SuitedStepRule -> FoundationRule [arrowhead=empty, style=dashed];
+  CardMove -> Move [arrowhead=empty, style=dashed];
+  CompositeMove -> Move [arrowhead=empty, style=dashed];
+  QuickHintStrategy -> HintStrategy [arrowhead=empty, style=dashed];
+  LookaheadHintStrategy -> HintStrategy [arrowhead=empty, style=dashed];
+
+  // composition (filled diamond at the owner)
+  Pile -> GameState [arrowhead=diamond, label="9"];
+  GameState -> SolitaireGame [arrowhead=diamond, label="1"];
+  FoundationRule -> FoundationPile [arrowhead=diamond, label="1"];
+  ModularStepRule -> SuitedStepRule [arrowhead=diamond];
+  Move -> CompositeMove [arrowhead=diamond, label="1..*"];
+  GameRecord -> GameHistory [arrowhead=diamond, label="*"];
+
+  // associations / dependencies
+  Card -> Pile [arrowhead=odiamond, label="*"];
+  Move -> SolitaireGame [arrowhead=odiamond, label="undo/redo *"];
+  SolitaireGame -> HintStrategy [style=dashed, arrowhead=vee, label="uses"];
+  GameState -> GameVariant [arrowhead=vee];
+  GameState -> Deck [style=dashed, arrowhead=vee, label="deal"];
+  Solver -> GameState [style=dashed, arrowhead=vee, label="reads copy"];
+  GameFileStore -> SolitaireGame [style=dashed, arrowhead=vee];
+  HistoryCsvStore -> GameHistory [style=dashed, arrowhead=vee];
+  GameFileStore -> AtomicFileWriter [style=dashed, arrowhead=vee];
+  HistoryCsvStore -> AtomicFileWriter [style=dashed, arrowhead=vee];
+  MainFrame -> SolitaireGame [arrowhead=vee];
+  MainFrame -> GameHistory [arrowhead=vee];
+  MainFrame -> Solver [style=dashed, arrowhead=vee];
+  MainFrame -> GameFileStore [arrowhead=vee];
+  BoardPanel -> MainFrame [arrowhead=diamond];
+  HistoryPanel -> MainFrame [arrowhead=diamond];
+  BoardPanel -> BoardListener [arrowhead=vee, label="notifies"];
+  BoardPanel -> GameState [style=dashed, arrowhead=vee, label="reads"];
+}

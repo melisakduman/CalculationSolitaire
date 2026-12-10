@@ -1,0 +1,12 @@
+# Calculation Solitaire saved game (UTF-8)
+format=CALCSOL-SAVE
+version=2
+variant=CLASSIC
+seed=20261209
+player=Demo Öğrenci
+elapsedSeconds=40
+undoCount=0
+hintCount=18
+solverUsed=false
+foundationCards=10
+moves=S>F1 S>W1 S>W2 S>W2 S>W2 S>W1 S>W2 S>W3 S>F2 S>F3 W1>F3 S>W4 S>F3 S>W1 S>W4 S>F2 S>W1 S>W3
