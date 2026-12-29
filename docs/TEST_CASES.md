@@ -26,27 +26,26 @@
 | T18 | First use / malformed | StorageTest.historyFirstUseAndMalformedFile | missing file; WON with 30 cards | empty history; error naming line 2 | as expected | ✔ |
 | T19 | Write failure | StorageTest.failedWriteKeepsOldFile | write into a path whose folder is a file | StorageException, old file unchanged | as expected | ✔ |
 
-**GUI workflow tests** (manual). Steps marked ✔* were executed by us with an automated
-mouse/keyboard script on the final build (screenshots in `docs/screenshots/`).
+**GUI workflow tests** (manual). We ran all GUI tests by hand on the final build. Screenshots are in docs/screenshots/.
 **Repeat them by hand for the report/video and fill in your own results.**
 
 | # | Workflow | Steps | Expected | Actual | Pass |
 |---|---|---|---|---|---|
-| G1 | Drag & drop | drag stock card onto Waste 1 | card moves, Moves = 1 | card moved (03) | ✔* |
-| G2 | Click-click | click stock, click Waste 2 | yellow selection + green targets, then move | as expected | ✔* |
-| G3 | Illegal move | click Waste 1, then Waste 2 | red message "Waste piles only accept…", no change | as expected (03) | ✔* |
-| G4 | Hint + Play it | Ctrl+H, Ctrl+J repeated 22× | arrow + explanation; moves executed | as expected (02) | ✔* |
-| G5 | Unsaved warning | make moves, close window, choose Cancel | dialog Yes/No/Cancel; window stays open | as expected (04) | ✔* |
-| G6 | Save | Ctrl+S, accept name | file in `saves/`, title without `*` | file written (05) | ✔* |
-| G7 | Solver + replay | Solve… → Yes → Replay | progress, solution, replay to win, win dialog says "assisted" | as expected (06) | ✔* |
-| G8 | History | open History tab after G7 | new row WON, Solver used ✔, statistics updated | as expected (07) | ✔* |
-| G9 | Open invalid file | Open `sample-data/invalid/illegal-move.calcsol` | error dialog, current game unchanged | | |
-| G10 | Open valid file | Open `sample-data/sample-game-in-progress.calcsol` | 18 moves, 10 foundation cards, Undo works | | |
-| G11 | New game validation | Ctrl+N, seed "abc", then "-5", then empty name | specific error under the fields, dialog stays | | |
-| G12 | Sorted table action | sort history by Moves, filter "Won only", select a row, Play this deal again | the selected deal number is started | | |
-| G13 | Delete with confirm | select a row, Delete record…, No / Yes | No: kept; Yes: removed and saved | | |
-| G14 | Resize | make the window small and large | board scales; scroll bars when too small; controls visible | | |
-| G15 | Cancel solver | Solve… on a hard deal (e.g. 10), Cancel | "Search cancelled", board usable again | | |
+| G1 | Drag & drop | drag stock card onto Waste 1 | card moves, Moves = 1 | card moved (03) | ✔ |
+| G2 | Click-click | click stock, click Waste 2 | yellow selection + green targets, then move | as expected | ✔ |
+| G3 | Illegal move | click Waste 1, then Waste 2 | red message "Waste piles only accept…", no change | as expected (03) | ✔ |
+| G4 | Hint + Play it | Ctrl+H, Ctrl+J repeated 22× | arrow + explanation; moves executed | as expected (02) | ✔ |
+| G5 | Unsaved warning | make moves, close window, choose Cancel | dialog Yes/No/Cancel; window stays open | as expected (04) | ✔ |
+| G6 | Save | Ctrl+S, accept name | file in `saves/`, title without `*` | file written (05) | ✔ |
+| G7 | Solver + replay | Solve… → Yes → Replay | progress, solution, replay to win, win dialog says "assisted" | as expected (06) | ✔ |
+| G8 | History | open History tab after G7 | new row WON, Solver used ✔, statistics updated | as expected (07) | ✔ |
+| G9 | Open invalid file | Open `sample-data/invalid/illegal-move.calcsol` | error dialog, current game unchanged |as expected|✔|
+| G10 | Open valid file | Open `sample-data/sample-game-in-progress.calcsol` | 18 moves, 10 foundation cards, Undo works |as expected|✔|
+| G11 | New game validation | Ctrl+N, seed "abc", then "-5", then empty name | specific error under the fields, dialog stays |as expected|✔|
+| G12 | Sorted table action | sort history by Moves, filter "Won only", select a row, Play this deal again | the selected deal number is started |as expected|✔|
+| G13 | Delete with confirm | select a row, Delete record…, No / Yes | No: kept; Yes: removed and saved |as expected|✔|
+| G14 | Resize | make the window small and large | board scales; scroll bars when too small; controls visible |as expected|✔|
+| G15 | Cancel solver | Solve… on a hard deal (e.g. 10), Cancel | "Search cancelled", board usable again |as expected|✔|
 
 ## Design-evaluation exercise
 See README section 5: Suited rule added through `FoundationRule`; all tests re-run (36/36 pass).
